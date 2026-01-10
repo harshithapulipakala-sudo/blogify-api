@@ -20,12 +20,28 @@
 
 // src/routes/posts.routes.js
 
+//const express = require("express");
+//const router = express.Router();
+
+//const { getAllPosts } = require("../controllers/posts.controller");
+
+//router.get("/", getAllPosts);
+
+//module.exports = router;
+
 const express = require("express");
 const router = express.Router();
 
-const { getAllPosts } = require("../controllers/posts.controller");
+const {
+  getAllPosts,
+  getPostById
+} = require("../controllers/posts.controller");
 
+// Static route FIRST
 router.get("/", getAllPosts);
+
+// Dynamic route AFTER
+router.get("/:postId", getPostById);
 
 module.exports = router;
 
