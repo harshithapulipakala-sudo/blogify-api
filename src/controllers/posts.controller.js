@@ -1,14 +1,16 @@
-
 const getAllPosts = (req, res) => {
   res.status(200).json({
-    message: "All posts fetched successfully"
+    success: true,
+    data: {
+      message: "All posts fetched successfully",
+    },
   });
 };
 
 const getPostById = async (req, res) => {
   const { postId } = req.params;
 
- res.status(200).json({
+  res.status(200).json({
     success: true,
     data: {
       postId: postId,
@@ -18,5 +20,5 @@ const getPostById = async (req, res) => {
 
 module.exports = {
   getAllPosts,
-  getPostById
+  getPostById,
 };

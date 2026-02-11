@@ -1,36 +1,75 @@
-
-//var http = require('http');
-
-//http.createServer((req, res)=>{
-  //  res.write('hello world');
-    //res.write(req.url);
-    //res.end();
-    //console.log('server is running...');
-
-//}).listen(3030);
- 
-//express server
-
+require('dotenv').config();
 
 const express = require("express");
 const app = express();
-const port = 3000;
 
-// Middleware
-app.use(express.json());
+const cors = require('cors');
+const port = process.env.PORT || 2350;
 
-// Import the posts router
+
 const postsRouter = require("./routes/posts.routes");
+const requestLogger = require("./middleware/requestlogger");
+const errorHandler = require("./middleware/errorhandler");
+const userRoutes = require('./routes/users.routes');
 
-// Mount the posts router
-app.use("/api/v1/posts", postsRouter);
+//main router
 
-// Test root route
+
+// --------------------
+// Global Middleware
+// --------------------
+app.use(express.json());
+app.use(requestLogger);
+app.use(cors());
+
+
+// --------------------
+// Routes
+// --------------------
 app.get("/", (req, res) => {
-  res.send("Blogify API is running");
+  res.send("Blogify API is running and it is working");
 });
 
-// Start server
+//middleware test route
+app.get("/about", (req, res) => {
+  res.send("About page");
+});
+//
+
+
+// Mount routes
+app.use('/api/v1/users', userRoutes);
+
+
+app.use("/api/v1/posts", postsRouter);
+//test error handling middleware
+app.get("/error-test", (req, res, next) => {
+  const error = new Error("Internal server error");
+  next(error);
+});
+
+// --------------------
+// 404 Handler
+// --------------------
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    error: "Route not found"
+  });
+});
+
+
+// --------------------
+// Central Error Handler
+// --------------------
+app.use(errorHandler);
+
+
+
+
+// --------------------
+// Start Server
+// --------------------
 app.listen(port, () => {
-  console.log(`Server running at http://localhost:${port}`);
+  console.log(`Server running at port ${port}`);
 });
