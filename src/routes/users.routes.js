@@ -8,7 +8,7 @@ router.use((req, res, next) => {
   console.log('Users router hit:', req.method, req.originalUrl);
   next();
 });
-
+ 
 // Validation rules
 const registrationRules = [
   body('email')

@@ -31,11 +31,14 @@
 
 const express = require("express");
 const router = express.Router();
-
 const {
   getAllPosts,
-  getPostById
+  getPostById,
+  createPost,
+  updatePost,
+  deletePost,
 } = require("../controllers/posts.controller");
+
 
 // Static route FIRST
 router.get("/", getAllPosts);
@@ -43,5 +46,20 @@ router.get("/", getAllPosts);
 // Dynamic route AFTER
 router.get("/:postId", getPostById);
 
+//for db interaction
+router.post("/", createPost);
+router.patch("/:postId", updatePost);
+router.delete("/:postId", deletePost);
+
+
+
 module.exports = router;
+
+
+
+
+
+
+
+
 
