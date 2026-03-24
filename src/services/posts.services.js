@@ -1,5 +1,6 @@
 
 const Post = require("../models/posts.model");
+const users=require("../models/users.model");
 
 // GET ALL
 //const getAllPosts = async () => {
@@ -14,13 +15,14 @@ const Post = require("../models/posts.model");
 // GET ALL
 const getAllPosts = async () => {
   return await Post.find()
-    .populate("author", "username");   // 🔥 Added
+    .populate("author", "username");   
 };
 
 // GET BY ID
 const getPostById = async (id) => {
   return await Post.findById(id)
-    .populate("author", "username email");   // 🔥 Added
+    .populate("author", "name email")
+      
 };
 
 

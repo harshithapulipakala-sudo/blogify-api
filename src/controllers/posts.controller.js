@@ -1,3 +1,4 @@
+
 const postsService = require("../services/posts.services");
 
 // GET ALL POSTS
@@ -40,7 +41,13 @@ const getPostById = async (req, res, next) => {
 // CREATE POST
 const createPost = async (req, res, next) => {
   try {
-    const newPost = await postsService.createPost(req.body);
+    // attach logged-in user as author
+    const postData = {
+      ...req.body,
+      author: req.user.id,
+    };
+
+    const newPost = await postsService.createPost(postData);
 
     res.status(201).json({
       success: true,
@@ -51,21 +58,32 @@ const createPost = async (req, res, next) => {
   }
 };
 
-//update post
-// UPDATE POST
+// UPDATE POST (WITH AUTHORIZATION)
 const updatePost = async (req, res, next) => {
   try {
     const { postId } = req.params;
-    const updateData = req.body;
+    const currentUserId = req.user.id;
 
-    const updatedPost = await postsService.updatePost(postId, updateData);
+    // 1. Get post
+    const post = await postsService.getPostById(postId);
 
-    if (!updatedPost) {
+    if (!post) {
       return res.status(404).json({
         success: false,
         message: "Post not found",
       });
     }
+
+    // 2. Authorization check
+    if (post.author._id.toString() !== currentUserId) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not authorized to update this post",
+      });
+    }
+
+    // 3. Update
+    const updatedPost = await postsService.updatePost(postId, req.body);
 
     res.status(200).json({
       success: true,
@@ -75,20 +93,33 @@ const updatePost = async (req, res, next) => {
     next(error);
   }
 };
-//delete post
-// DELETE POST
+
+// DELETE POST (WITH AUTHORIZATION)
 const deletePost = async (req, res, next) => {
   try {
     const { postId } = req.params;
+    const currentUserId = req.user.id;
 
-    const deletedPost = await postsService.deletePost(postId);
+    // 1. Get post
+    const post = await postsService.getPostById(postId);
 
-    if (!deletedPost) {
+    if (!post) {
       return res.status(404).json({
         success: false,
         message: "Post not found",
       });
     }
+
+    // 2. Authorization check
+    if (post.author._id.toString() !== currentUserId) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not authorized to delete this post",
+      });
+    }
+
+    // 3. Delete
+    await postsService.deletePost(postId);
 
     res.status(200).json({
       success: true,

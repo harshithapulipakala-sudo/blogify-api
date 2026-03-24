@@ -5,6 +5,8 @@ const router = express.Router();
 // Feature routers
 const usersRouter = require('./users.routes');
 const postsRouter = require('./posts.routes');
+const authRouter = require('./auth.routes');
+const protect = require('../middleware/auth.middleware');
 
 // --------------------
 // Utility / Base Routes
@@ -35,5 +37,10 @@ router.get("/test-db", async (req, res) => {
 router.use('/users', usersRouter);
 
 router.use('/posts', postsRouter);
+///--- for auth routes
+router.use('/auth', authRouter);
+
+
+
 
 module.exports = router;

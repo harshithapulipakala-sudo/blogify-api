@@ -1,24 +1,43 @@
-// 1. Import the validationResult function
-const { validationResult } = require('express-validator');
-const registerUser = (req, res) => {
-  // 2. Run the validation check
-  const errors = validationResult(req);
+const User = require('../models/users.model');
 
-  // 3. If there are errors, send a 400 Bad Request response
-  if (!errors.isEmpty()) {
-    // 400 Bad Request is the correct status code for a client-side validation error
-    return res.status(400).json({ errors: errors.array() });
+// GET /api/v1/users
+const getAllUsers = async (req, res, next) => {
+  try {
+    const users = await User.find().select('-password');
+
+    res.json({
+      success: true,
+      data: users
+    });
+
+  } catch (error) {
+    next(error);
   }
+};
 
-  // If we reach this point, the data is valid!
-  // We can now proceed with creating the user.
-  const { email, password } = req.body;
-  
-  // ... logic to save user to database ...
+// GET /api/v1/users/:id
+const getUserById = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.params.id).select('-password');
 
-  res.status(201).json({ message: 'User registered successfully' });
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    res.json({
+      success: true,
+      data: user
+    });
+
+  } catch (error) {
+    next(error);
+  }
 };
 
 module.exports = {
-  registerUser,
+  getAllUsers,
+  getUserById
 };

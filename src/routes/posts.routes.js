@@ -39,6 +39,7 @@ const {
   deletePost,
 } = require("../controllers/posts.controller");
 
+const protect = require("../middleware/auth.middleware");
 
 // Static route FIRST
 router.get("/", getAllPosts);
@@ -47,9 +48,9 @@ router.get("/", getAllPosts);
 router.get("/:postId", getPostById);
 
 //for db interaction
-router.post("/", createPost);
-router.patch("/:postId", updatePost);
-router.delete("/:postId", deletePost);
+router.post("/",protect, createPost);
+router.patch("/:postId", protect, updatePost);
+router.delete("/:postId", protect, deletePost);
 
 
 
